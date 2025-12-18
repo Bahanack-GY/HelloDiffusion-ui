@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Send, FileSpreadsheet, Menu } from "lucide-react";
+import { Send, FileSpreadsheet, Menu, QrCode, LayoutDashboard } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/Button";
 import logo from "../assets/logo.png";
@@ -18,14 +18,24 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
 
   const navItems = [
     {
-      name: t('layout.flyer_automation'),
+      name: t('layout.dashboard'),
       path: "/",
+      icon: LayoutDashboard,
+    },
+    {
+      name: t('layout.flyer_automation'),
+      path: "/flyers",
       icon: FileSpreadsheet,
     },
     {
       name: t('layout.bulk_messaging'),
       path: "/bulk",
       icon: Send,
+    },
+    {
+      name: t('layout.connection'),
+      path: "/connection",
+      icon: QrCode,
     },
   ];
 

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { api } from '../lib/api';
 
 export type SendMessageData = {
@@ -11,13 +11,13 @@ export type SendMessageData = {
 
 export type SendFlyerData = {
     file: File;
-    config: { x: number; y: number; fontSize: number; color: string; previewWidth?: number; previewHeight?: number; fontFamily?: string };
+    config: { x: number; y: number; fontSize: number; color: string; previewWidth?: number; previewHeight?: number; fontFamily?: string, qrConfig?: { enabled: boolean, x: number, y: number, size: number } };
     senderName: string;
     recipients: { phone: string; name?: string }[];
 };
 
 export const useSendMessage = () => {
-    const queryClient = useQueryClient();
+    // const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async (data: SendMessageData) => {

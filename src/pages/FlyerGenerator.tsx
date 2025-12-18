@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import Papa from "papaparse";
 import Draggable from "react-draggable";
 import type { DraggableEventHandler } from "react-draggable";
-import { Upload, Plus, Download, X, MessageCircle, Send, Palette, Type, FileSpreadsheet, Check, FileImage, Eye, Loader2 } from 'lucide-react';
+import { Upload, X, Send, Palette, Type, FileSpreadsheet, Check, FileImage, Eye, Loader2, QrCode } from 'lucide-react';
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Loader } from "../components/ui/Loader";
@@ -17,7 +17,7 @@ const FlyerAutomation = () => {
   const { mutate: sendFlyer, isPending: isSending } = useSendFlyer();
 
   const [data, setData] = useState<FlyerData[]>([]);
-  const [headers, setHeaders] = useState<string[]>([]);
+  // const [headers, setHeaders] = useState<string[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   
   const [inputMethod, setInputMethod] = useState<'upload' | 'manual'>('upload');
@@ -25,18 +25,21 @@ const FlyerAutomation = () => {
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   // Manual Entry States
-  const [manualHeaders, setManualHeaders] = useState<string[]>(['phone', 'name']);
+  const [manualHeaders] = useState<string[]>(['phone', 'name']);
   const [manualRows, setManualRows] = useState<Record<string, string>[]>([{ phone: '', name: '' }]);
 
   // Design State
   const [flyerImage, setFlyerImage] = useState<File | null>(null);
   const [flyerPreviewUrl, setFlyerPreviewUrl] = useState<string | null>(null);
   const [textConfig, setTextConfig] = useState<{ x: number; y: number; fontSize: number; color: string; fontFamily?: string }>({ x: 100, y: 100, fontSize: 40, color: '#ffffff', fontFamily: 'sans' });
+  const [qrConfig, setQrConfig] = useState<{ enabled: boolean, x: number, y: number, size: number }>({ enabled: true, x: 50, y: 50, size: 150 });
+
   const [designName, setDesignName] = useState('My Flyer Campaign');
   
   /* Design State Refs */
   const containerRef = useRef<HTMLDivElement>(null);
   const draggableRef = useRef<HTMLDivElement>(null);
+  const qrDraggableRef = useRef<HTMLDivElement>(null);
   const designImageRef = useRef<HTMLImageElement>(null);
 
   // Preview State
@@ -55,7 +58,7 @@ const FlyerAutomation = () => {
 
       previewFlyer({
           file: flyerImage,
-          config: { ...textConfig, previewWidth, previewHeight }
+          config: { ...textConfig, qrConfig: qrConfig.enabled ? qrConfig : undefined, previewWidth, previewHeight }
       }, {
           onSuccess: (res) => {
               setGeneratedPreview(res.image);
@@ -73,9 +76,6 @@ const FlyerAutomation = () => {
      link.click();
      document.body.removeChild(link);
   };
-
-  // ... (omitting upload handlers for brevity, keeping them unchanged)
-  // Wait, I need to put the actual code back!
   
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -88,7 +88,7 @@ const FlyerAutomation = () => {
       skipEmptyLines: true,
       complete: (results) => {
         if (results.data && results.data.length > 0) {
-            setHeaders(Object.keys(results.data[0] as object));
+            // setHeaders(Object.keys(results.data[0] as object));
             setData(results.data as FlyerData[]);
         }
       },
@@ -108,13 +108,17 @@ const FlyerAutomation = () => {
 
   const handleClear = () => {
     setData([]);
-    setHeaders([]);
+    // setHeaders([]);
     setFileName(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleDragStop: DraggableEventHandler = (_, data) => {
       setTextConfig(prev => ({ ...prev, x: data.x, y: data.y }));
+  };
+
+  const handleQrDragStop: DraggableEventHandler = (_, data) => {
+      setQrConfig(prev => ({ ...prev, x: data.x, y: data.y }));
   };
 
   const handleSend = () => {
@@ -126,7 +130,7 @@ const FlyerAutomation = () => {
     }
     
     if (!flyerImage) {
-        alert("Please upload a flyer image first.");
+        alert(t('flyer.alert_upload_image'));
         return;
     }
 
@@ -139,7 +143,7 @@ const FlyerAutomation = () => {
     }
 
     if (previewWidth === 0 || previewHeight === 0) {
-        alert("Image dimensions not detected. Please wait for image to load or try re-uploading.");
+        alert(t('flyer.alert_dimensions'));
         return;
     }
 
@@ -169,7 +173,7 @@ const FlyerAutomation = () => {
     }).filter(c => c.phone && c.phone.length > 5);
 
     if(recipients.length === 0) {
-        alert("No valid phone numbers found.");
+        alert(t('flyer.alert_no_phones'));
         return;
     }
 
@@ -178,8 +182,9 @@ const FlyerAutomation = () => {
         file: flyerImage,
         config: {
             ...textConfig,
-            previewWidth,
-            previewHeight
+            qrConfig: qrConfig.enabled ? qrConfig : undefined,
+            previewWidth: designImageRef.current?.offsetWidth || 0,
+            previewHeight: designImageRef.current?.offsetHeight || 0
         }, 
         senderName: designName,
         recipients
@@ -191,15 +196,13 @@ const FlyerAutomation = () => {
              setFlyerPreviewUrl(null);
         },
         onError: (err) => {
-            alert("Error sending flyers: " + err.message);
+            alert(t('flyer.alert_error') + " " + err.message);
         }
     });
 
   };
 
-  // Manual Table Operations (same as before)
-
-
+  // Manual Table Operations
   const addRow = () => {
       const newRow: Record<string, string> = {};
       manualHeaders.forEach(h => newRow[h] = '');
@@ -212,7 +215,47 @@ const FlyerAutomation = () => {
       setManualRows(newRows);
   };
 
+  /* Resize Logic */
+  const isResizing = useRef(false);
+  const lastMousePos = useRef<{x: number, y: number} | null>(null);
 
+  const startResize = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent drag start
+    e.preventDefault();
+    isResizing.current = true;
+    lastMousePos.current = { x: e.clientX, y: e.clientY };
+    document.addEventListener('mousemove', handleResizeMove);
+    document.addEventListener('mouseup', handleResizeUp);
+  };
+
+  const handleResizeMove = (e: MouseEvent) => {
+      if (!isResizing.current || !lastMousePos.current) return;
+      
+      const deltaX = e.clientX - lastMousePos.current.x;
+      // const deltaY = e.clientY - lastMousePos.current.y; // Keep aspect ratio 1:1, use X delta
+      
+      // Update size
+      setQrConfig(prev => {
+          const newSize = Math.max(50, Math.min(300, prev.size + deltaX));
+          return { ...prev, size: newSize };
+      });
+
+      lastMousePos.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleResizeUp = () => {
+      isResizing.current = false;
+      document.removeEventListener('mousemove', handleResizeMove);
+      document.removeEventListener('mouseup', handleResizeUp);
+  };
+
+  // Cleanup on unmount
+  React.useEffect(() => {
+      return () => {
+          document.removeEventListener('mousemove', handleResizeMove);
+          document.removeEventListener('mouseup', handleResizeUp);
+      }
+  }, []);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -234,7 +277,7 @@ const FlyerAutomation = () => {
         <div className="space-y-6">
              <Card className="p-6">
                 <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                    <Check className="w-5 h-5 text-brand-orange" /> 1. {t('common.manual_entry')} / Upload
+                    <Check className="w-5 h-5 text-brand-orange" /> {t('flyer.upload_label')}
                 </h3>
 
                  {/* Method Toggle */}
@@ -267,7 +310,7 @@ const FlyerAutomation = () => {
                                 <div className="space-y-2 pointer-events-none">
                                     <FileSpreadsheet className="w-8 h-8 mx-auto text-green-600" />
                                     <p className="font-medium text-brand-black">{fileName}</p>
-                                    <p className="text-xs text-green-600">{data.length} records</p>
+                                    <p className="text-xs text-green-600">{t('common.records_found', { count: data.length })}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2 pointer-events-none">
@@ -282,7 +325,7 @@ const FlyerAutomation = () => {
                                 className="text-xs text-brand-blue flex items-center hover:underline"
                             >
                                 <FileSpreadsheet size={14} className="mr-1" />
-                                Télécharger le modèle CSV
+                                {t('common.download_template')}
                             </button>
                             {data.length > 0 && <p className="text-xs text-brand-orange">Data ready.</p>}
                         </div>
@@ -308,7 +351,7 @@ const FlyerAutomation = () => {
                                 ))}
                             </tbody>
                         </table>
-                        <Button variant="ghost" size="sm" onClick={addRow} className="w-full text-xs text-gray-500">+ Add Row</Button>
+                        <Button variant="ghost" size="sm" onClick={addRow} className="w-full text-xs text-gray-500">{t('common.add_row')}</Button>
                      </div>
                  )}
              </Card>
@@ -316,7 +359,7 @@ const FlyerAutomation = () => {
              {/* Image Upload Card */}
              <Card className="p-6">
                 <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                    <FileImage className="w-5 h-5 text-brand-orange" /> 2. Upload Flyer Design
+                    <FileImage className="w-5 h-5 text-brand-orange" /> {t('flyer.design_label')}
                 </h3>
                 <div className="border-dashed border-2 border-gray-200 hover:border-brand-orange transition-colors p-8 text-center relative bg-gray-50/50 min-h-[150px] flex items-center justify-center">
                     <input
@@ -331,13 +374,13 @@ const FlyerAutomation = () => {
                             <img src={flyerPreviewUrl!} className="w-16 h-16 object-cover rounded shadow-sm" alt="Preview"/>
                             <div className="text-left">
                                 <p className="font-medium text-sm text-brand-black">{flyerImage.name}</p>
-                                <p className="text-xs text-gray-400">Click to replace</p>
+                                <p className="text-xs text-gray-400">{t('flyer.click_replace')}</p>
                             </div>
                         </div>
                      ) : (
                          <div className="space-y-2 pointer-events-none">
                             <FileImage className="w-10 h-10 mx-auto text-gray-300" />
-                            <p className="font-medium text-sm text-gray-500">Upload Flyer Image</p>
+                            <p className="font-medium text-sm text-gray-500">{t('flyer.upload_image_placeholder')}</p>
                         </div>
                      )}
                 </div>
@@ -350,7 +393,7 @@ const FlyerAutomation = () => {
                 {!flyerPreviewUrl ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-gray-600 p-12">
                         <FileImage className="w-16 h-16 opacity-20 mb-4" />
-                        <p>Upload an image to start designing</p>
+                        <p>{t('flyer.upload_prompt')}</p>
                     </div>
                 ) : (
                     <div className="relative flex-1 bg-black/50 flex items-center justify-center overflow-auto p-4">
@@ -394,6 +437,35 @@ const FlyerAutomation = () => {
                                     <div className="absolute -bottom-3 -right-3 w-4 h-4 bg-white rounded-full shadow border border-gray-200"></div>
                                 </div>
                             </Draggable>
+
+                            {/* Draggable QR Code */}
+                            {qrConfig.enabled && (
+                                <Draggable
+                                    nodeRef={qrDraggableRef}
+                                    bounds="parent"
+                                    defaultPosition={{ x: 50, y: 50 }}
+                                    onStop={handleQrDragStop}
+                                >
+                                    <div 
+                                        ref={qrDraggableRef}
+                                        className="absolute top-0 left-0 cursor-move border-2 border-dashed border-black bg-white z-20 flex items-center justify-center shadow-lg group"
+                                        style={{ 
+                                            width: qrConfig.size,
+                                            height: qrConfig.size,
+                                        }}
+                                    >
+                                        <QrCode className="w-full h-full text-black p-2" />
+                                        
+                                        {/* Resize Handle */}
+                                        <div 
+                                            className="absolute -bottom-3 -right-3 w-6 h-6 bg-brand-orange rounded-full border-2 border-white cursor-nwse-resize z-50 shadow-md flex items-center justify-center hover:scale-110 transition-transform"
+                                            onMouseDown={startResize}
+                                        >
+                                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                                        </div>
+                                    </div>
+                                </Draggable>
+                            )}
                         </div>
                     </div>
                 )}
@@ -401,8 +473,35 @@ const FlyerAutomation = () => {
                 {/* Controls Bar */}
                  {flyerPreviewUrl && (
                     <div className="bg-white p-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+                        {/* QR Code Toggle */}
+                        <div className="col-span-2 flex items-center justify-between bg-gray-50 p-2 rounded">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <span className="text-sm font-bold text-gray-700">QR Code Invite</span>
+                            </label>
+                            <button 
+                                onClick={() => setQrConfig(prev => ({...prev, enabled: !prev.enabled}))}
+                                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${qrConfig.enabled ? 'bg-brand-orange text-white' : 'bg-gray-200 text-gray-500'}`}
+                            >
+                                {qrConfig.enabled ? 'ENABLED' : 'DISABLED'}
+                            </button>
+                        </div>
+                        
+                        {qrConfig.enabled && (
+                           <div className="col-span-2">
+                                <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">QR Size ({qrConfig.size}px)</label>
+                                <input 
+                                    type="range" 
+                                    min="50" 
+                                    max="300"
+                                    value={qrConfig.size}
+                                    onChange={(e) => setQrConfig({...qrConfig, size: parseInt(e.target.value)})}
+                                    className="w-full accent-brand-black"
+                                />
+                           </div>
+                        )}
+
                         <div>
-                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">Font Size</label>
+                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">{t('flyer.font_size')}</label>
                             <div className="flex items-center gap-2">
                                 <Type size={16} className="text-gray-400" />
                                 <input 
@@ -418,7 +517,7 @@ const FlyerAutomation = () => {
                         </div>
 
                         <div>
-                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">Color</label>
+                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">{t('flyer.color')}</label>
                             <div className="flex items-center gap-2">
                                 <Palette size={16} className="text-gray-400" />
                                 <input 
@@ -431,7 +530,7 @@ const FlyerAutomation = () => {
                         </div>
 
                         <div className="col-span-2">
-                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">Font Family</label>
+                            <label className="text-xs font-bold text-gray-400 mb-1 block uppercase">{t('flyer.font_family')}</label>
                             <div className="flex items-center gap-2">
                                 <Type size={16} className="text-gray-400" />
                                 <select
@@ -439,9 +538,9 @@ const FlyerAutomation = () => {
                                     onChange={(e) => setTextConfig({...textConfig, fontFamily: e.target.value})}
                                     className="w-full h-9 text-sm border border-gray-200 rounded px-2"
                                 >
-                                    <option value="sans">Modern (Sans-Serif)</option>
-                                    <option value="serif">Classic (Serif)</option>
-                                    <option value="mono">Code (Monospace)</option>
+                                    <option value="sans">{t('flyer.font_modern')}</option>
+                                    <option value="serif">{t('flyer.font_classic')}</option>
+                                    <option value="mono">{t('flyer.font_code')}</option>
                                     <option value="ubuntu">Ubuntu</option>
                                 </select>
                             </div>
@@ -454,7 +553,7 @@ const FlyerAutomation = () => {
                                 className="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-bold transition-colors"
                             >
                                 {isPreviewing ? <Loader2 className="animate-spin mr-2" size={16} /> : <Eye size={16} />}
-                                Generate Sample Preview
+                                {t('flyer.generate_preview')}
                             </button>
                         </div>
                     </div>
@@ -464,14 +563,14 @@ const FlyerAutomation = () => {
              <div className="bg-white p-6 border border-gray-100 shadow-sm sticky bottom-4">
                  <div className="mb-4">
                     <Input 
-                        label="Campaign Name" 
+                        label={t('flyer.campaign_name')} 
                         value={designName} 
                         onChange={e => setDesignName(e.target.value)} 
                     />
                  </div>
                  <Button className="w-full h-12 text-lg" onClick={handleSend} disabled={isSending}>
                       <Send className="w-5 h-5 mr-2" />
-                      Send Flyers {inputMethod === 'upload' ? `to ${data.length} contacts` : `to ${manualRows.length} contacts`}
+                      {t('flyer.send_btn')} {inputMethod === 'upload' ? `(${data.length})` : `(${manualRows.length})`}
                  </Button>
              </div>
         </div>
@@ -484,7 +583,7 @@ const FlyerAutomation = () => {
                   <div className="p-4 border-b flex justify-between items-center bg-gray-50">
                       <h3 className="font-bold flex items-center gap-2">
                           <Eye size={20} className="text-brand-orange" />
-                          Design Preview (Sample: "Hello World")
+                          {t('flyer.preview_title')}
                       </h3>
                       <button onClick={() => setGeneratedPreview(null)} className="p-1 hover:bg-gray-200 rounded-full">
                           <X size={20} />
@@ -494,8 +593,8 @@ const FlyerAutomation = () => {
                       <img src={generatedPreview} alt="Generated Preview" className="max-w-full max-h-[60vh] object-contain shadow-2xl rounded" />
                   </div>
                   <div className="p-4 border-t flex justify-end gap-2 bg-gray-50">
-                      <Button variant="outline" onClick={() => setGeneratedPreview(null)}>Close</Button>
-                      <Button onClick={() => setGeneratedPreview(null)}>Looks Good!</Button>
+                      <Button variant="outline" onClick={() => setGeneratedPreview(null)}>{t('flyer.close')}</Button>
+                      <Button onClick={() => setGeneratedPreview(null)}>{t('flyer.looks_good')}</Button>
                   </div>
               </div>
           </div>

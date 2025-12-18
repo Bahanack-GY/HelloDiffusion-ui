@@ -22,6 +22,8 @@
         "required": "Required"
     },
     "layout": {
+        "dashboard": "Dashboard",
+        "connection": "Connection",
         "flyer_automation": "Flyer Automation",
         "bulk_messaging": "Bulk Messaging",
         "by": "by Club GI"
@@ -34,7 +36,28 @@
         "no_data": "No data to send",
         "success_msg": "Successfully sent flyers to {{count}} recipients!",
         "enter_col_name": "Enter column name (e.g., Age, City):",
-        "upload_preview_empty": "Upload a file to see preview"
+        "upload_preview_empty": "Upload a file to see preview",
+        "upload_label": "1. Manual Entry / Upload",
+        "design_label": "2. Upload Flyer Design",
+        "click_replace": "Click to replace",
+        "upload_image_placeholder": "Upload Flyer Image",
+        "upload_prompt": "Upload an image to start designing",
+        "font_size": "FONT SIZE",
+        "color": "COLOR",
+        "font_family": "FONT FAMILY",
+        "generate_preview": "Generate Sample Preview",
+        "campaign_name": "Campaign Name",
+        "send_btn": "Send Flyers",
+        "preview_title": "Design Preview",
+        "close": "Close",
+        "looks_good": "Looks Good!",
+        "alert_upload_image": "Please upload a flyer image first.",
+        "alert_dimensions": "Image dimensions not detected. Please wait for image to load or try re-uploading.",
+        "alert_no_phones": "No valid phone numbers found.",
+        "alert_error": "Error sending flyers:",
+        "font_modern": "Modern (Sans-Serif)",
+        "font_classic": "Classic (Serif)",
+        "font_code": "Code (Monospace)"
     },
     "bulk": {
         "title": "Bulk Message Sending",
@@ -62,5 +85,32 @@
         "alert_no_content": "Please enter a message or attach a file",
         "success_alert": "Bulk messages sent successfully!",
         "error_parsing": "Error parsing contact file"
+    },
+    "dashboard": {
+        "title": "Dashboard",
+        "messages_sent": "Messages Sent",
+        "campaigns_created": "Campaigns Created",
+        "invitations_sent": "Invitations Sent",
+        "activity_overview": "Activity Overview",
+        "volume_distribution": "Volume Distribution",
+        "series_messages": "Messages",
+        "series_flyers": "Flyers"
+    },
+    "connection": {
+        "title": "Connect WhatsApp Device",
+        "status_connected": "Connected",
+        "status_connected_desc": "Your device is connected and ready to send messages.",
+        "status_scan": "Scan QR Code",
+        "status_scan_desc": "Open WhatsApp on your phone, go to Linked Devices, and scan this code.",
+        "disconnect_btn": "Disconnect Device",
+        "confirm_disconnect": "Are you sure you want to disconnect?",
+        "how_it_works": "How it works",
+        "step_1": "Open WhatsApp on your mobile device",
+        "step_2": "Tap Menu (Android) or Settings (iOS) and select <b>Linked Devices</b>",
+        "step_3": "Tap on <b>Link a Device</b>",
+        "step_4": "Point your phone at the screen to capture the QR code",
+        "troubleshooting": "Troubleshooting",
+        "troubleshooting_desc": "If the QR code does not appear or you cannot connect, try refreshing the status.",
+        "refresh_btn": "Refresh Status"
     }
 }

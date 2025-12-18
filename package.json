@@ -20,11 +20,13 @@
     "lucide-react": "^0.561.0",
     "motion": "^12.23.26",
     "papaparse": "^5.5.3",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-draggable": "^4.5.0",
     "react-i18next": "^16.5.0",
     "react-router-dom": "^7.10.1",
+    "recharts": "^3.6.0",
     "tailwind-merge": "^3.4.0",
     "tailwindcss": "^4.1.18"
   },

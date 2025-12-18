@@ -22,6 +22,8 @@
         "required": "Requis"
     },
     "layout": {
+        "dashboard": "Tableau de Bord",
+        "connection": "Connexion",
         "flyer_automation": "Automatisation Flyer",
         "bulk_messaging": "Envoi en Masse",
         "by": "par Club GI"
@@ -34,7 +36,28 @@
         "no_data": "Aucune donnée à envoyer",
         "success_msg": "Flyers envoyés avec succès à {{count}} destinataires !",
         "enter_col_name": "Entrez le nom de la colonne (ex: Age, Ville) :",
-        "upload_preview_empty": "Importez un fichier pour voir l'aperçu"
+        "upload_preview_empty": "Importez un fichier pour voir l'aperçu",
+        "upload_label": "1. Saisie Manuelle / Import",
+        "design_label": "2. Importer le Design du Flyer",
+        "click_replace": "Cliquer pour remplacer",
+        "upload_image_placeholder": "Importer une image de flyer",
+        "upload_prompt": "Importez une image pour commencer le design",
+        "font_size": "TAILLE DE POLICE",
+        "color": "COULEUR",
+        "font_family": "POLICE",
+        "generate_preview": "Générer un Aperçu",
+        "campaign_name": "Nom de la Campagne",
+        "send_btn": "Envoyer les Flyers",
+        "preview_title": "Aperçu du Design",
+        "close": "Fermer",
+        "looks_good": "C'est parfait !",
+        "alert_upload_image": "Veuillez d'abord importer une image de flyer.",
+        "alert_dimensions": "Dimensions de l'image non détectées. Veuillez attendre le chargement ou réimporter.",
+        "alert_no_phones": "Aucun numéro de téléphone valide trouvé.",
+        "alert_error": "Erreur lors de l'envoi :",
+        "font_modern": "Moderne (Sans-Serif)",
+        "font_classic": "Classique (Serif)",
+        "font_code": "Code (Monospace)"
     },
     "bulk": {
         "title": "Envoi de Messages en Masse",
@@ -63,5 +86,32 @@
         "success_alert": "Messages en masse envoyés avec succès !",
         "alert_no_sender": "Veuillez entrer un nom d'expéditeur",
         "error_parsing": "Erreur lors de l'analyse du fichier de contacts"
+    },
+    "dashboard": {
+        "title": "Tableau de Bord",
+        "messages_sent": "Messages Envoyés",
+        "campaigns_created": "Campagnes Créées",
+        "invitations_sent": "Invitations Envoyées",
+        "activity_overview": "Aperçu de l'Activité",
+        "volume_distribution": "Distribution du Volume",
+        "series_messages": "Messages",
+        "series_flyers": "Flyers"
+    },
+    "connection": {
+        "title": "Connecter un Appareil WhatsApp",
+        "status_connected": "Connecté",
+        "status_connected_desc": "Votre appareil est connecté et prêt à envoyer des messages.",
+        "status_scan": "Scanner le Code QR",
+        "status_scan_desc": "Ouvrez WhatsApp sur votre téléphone, allez dans Appareils Connectés et scannez ce code.",
+        "disconnect_btn": "Déconnecter l'appareil",
+        "confirm_disconnect": "Êtes-vous sûr de vouloir vous déconnecter ?",
+        "how_it_works": "Comment ça marche",
+        "step_1": "Ouvrez WhatsApp sur votre appareil mobile",
+        "step_2": "Appuyez sur Menu (Android) ou Réglages (iOS) et sélectionnez <b>Appareils Connectés</b>",
+        "step_3": "Appuyez sur <b>Connecter un appareil</b>",
+        "step_4": "Pointez votre téléphone vers l'écran pour capturer le code QR",
+        "troubleshooting": "Dépannage",
+        "troubleshooting_desc": "Si le code QR n'apparaît pas ou si vous ne pouvez pas vous connecter, essayez d'actualiser le statut.",
+        "refresh_btn": "Actualiser le Statut"
     }
 }
